@@ -1,0 +1,954 @@
+{
+	"info": {
+		"_postman_id": "64ac224d-6267-4a1b-aa04-7eb2d749ffce",
+		"name": "TornikeOragvelidze_JSONPlaceholder_Assignmen",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "50207292",
+		"_collection_link": "https://t-oragvelidze3-8453695.postman.co/workspace/Tornike-Oragvelidze's-Workspace~ee89db76-5462-4e55-8e09-bde5a19f5444/collection/50207292-64ac224d-6267-4a1b-aa04-7eb2d749ffce?action=share&source=collection_link&creator=50207292"
+	},
+	"item": [
+		{
+			"name": "01_User_Operations",
+			"item": [
+				{
+					"name": "GET Users with Company Filter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status code 200\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Check response is array\r",
+									"pm.test(\"Response is an array\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.be.an('array');\r",
+									"});\r",
+									"\r",
+									"// Filter companies containing \"Group\"\r",
+									"pm.test(\"Filter companies containing 'Group'\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const companiesWithGroup = jsonData.filter(user => \r",
+									"        user.company && user.company.name.includes(\"Group\")\r",
+									"    );\r",
+									"    console.log(\"Companies with 'Group':\", companiesWithGroup);\r",
+									"    pm.expect(companiesWithGroup.length).to.be.greaterThan(0);\r",
+									"});\r",
+									"\r",
+									"// Response time under 5000ms\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST New User",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate random email using timestamp\r",
+									"const timestamp = Date.now();\r",
+									"pm.environment.set(\"current_timestamp\", timestamp);\r",
+									"\r",
+									"const randomEmail = `user${timestamp}@example.com`;\r",
+									"\r",
+									"// Set request body dynamically\r",
+									"pm.variables.set(\"random_email\", randomEmail);\r",
+									"\r",
+									"// Generate random user_id (for later use)\r",
+									"const userId = Math.floor(Math.random() * 10000) + 1;\r",
+									"pm.environment.set(\"user_id\", userId);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 201\r",
+									"pm.test(\"Status code is 201\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"// Check properties: id, name, email, username\r",
+									"pm.test(\"Response has required properties\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property('id');\r",
+									"    pm.expect(jsonData).to.have.property('name');\r",
+									"    pm.expect(jsonData).to.have.property('email');\r",
+									"    pm.expect(jsonData).to.have.property('username');\r",
+									"});\r",
+									"\r",
+									"// Validate email format\r",
+									"pm.test(\"Email format is valid\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\r",
+									"    pm.expect(jsonData.email).to.match(emailRegex);\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"Test User\",\r\n    \"username\": \"testuser{{current_timestamp}}\",\r\n    \"email\": \"{{random_email}}\",\r\n    \"address\": {\r\n        \"street\": \"Test Street\",\r\n        \"suite\": \"Apt. 123\",\r\n        \"city\": \"Test City\",\r\n        \"zipcode\": \"12345\"\r\n    },\r\n    \"phone\": \"1-234-567-8901\",\r\n    \"website\": \"testuser.com\",\r\n    \"company\": {\r\n        \"name\": \"Test Company\",\r\n        \"catchPhrase\": \"Testing APIs\",\r\n        \"bs\": \"test business\"\r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET User - Invalid ID (Error Test)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// This tests error handling for non-existent user\r",
+									"pm.test(\"Status code is 404 for invalid user ID\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/99999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"99999"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "02_Post_Operations",
+			"item": [
+				{
+					"name": "GET Posts by User",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Validate user_id exists\r",
+									"const userId = pm.environment.get(\"user_id\");\r",
+									"\r",
+									"if (!userId || userId === \"\") {\r",
+									"    // Set a default user_id if not exists\r",
+									"    pm.environment.set(\"user_id\", \"1\");\r",
+									"    console.log(\"user_id was not set, defaulting to 1\");\r",
+									"} else {\r",
+									"    console.log(\"user_id is set to:\", userId);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 200\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Check all posts belong to user_id\r",
+									"pm.test(\"All posts belong to the specified user_id\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const userId = pm.environment.get(\"user_id\");\r",
+									"    \r",
+									"    jsonData.forEach(function(post) {\r",
+									"        pm.expect(post.userId).to.eql(parseInt(userId));\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// Validate JSON schema\r",
+									"pm.test(\"Validate JSON schema for posts\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    \r",
+									"    jsonData.forEach(function(post) {\r",
+									"        pm.expect(post).to.have.property('userId');\r",
+									"        pm.expect(post).to.have.property('id');\r",
+									"        pm.expect(post).to.have.property('title');\r",
+									"        pm.expect(post).to.have.property('body');\r",
+									"        pm.expect(post.userId).to.be.a('number');\r",
+									"        pm.expect(post.id).to.be.a('number');\r",
+									"        pm.expect(post.title).to.be.a('string');\r",
+									"        pm.expect(post.body).to.be.a('string');\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"// Save first post_id for later use\r",
+									"if (pm.response.json().length > 0) {\r",
+									"    pm.environment.set(\"post_id\", pm.response.json()[0].id);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/posts?userId={{user_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"posts"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{user_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PUT Update Post",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Set post_id variable if not already set\r",
+									"const postId = pm.environment.get(\"post_id\");\r",
+									"\r",
+									"if (!postId || postId === \"\") {\r",
+									"    pm.environment.set(\"post_id\", \"1\");\r",
+									"    console.log(\"post_id was not set, defaulting to 1\");\r",
+									"} else {\r",
+									"    console.log(\"post_id is set to:\", postId);\r",
+									"}\r",
+									"\r",
+									"// Store original values for comparison\r",
+									"pm.environment.set(\"updated_title\", \"Updated Post Title\");\r",
+									"pm.environment.set(\"updated_body\", \"This is the updated post body content\");"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 200\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Compare updated values\r",
+									"pm.test(\"Title was updated correctly\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const expectedTitle = pm.environment.get(\"updated_title\");\r",
+									"    pm.expect(jsonData.title).to.eql(expectedTitle);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Body was updated correctly\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const expectedBody = pm.environment.get(\"updated_body\");\r",
+									"    pm.expect(jsonData.body).to.eql(expectedBody);\r",
+									"});\r",
+									"\r",
+									"// Check response time\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"// Schema validation\r",
+									"pm.test(\"Response has correct schema\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property('userId');\r",
+									"    pm.expect(jsonData).to.have.property('id');\r",
+									"    pm.expect(jsonData).to.have.property('title');\r",
+									"    pm.expect(jsonData).to.have.property('body');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": 1,\r\n    \"id\": {{post_id}},\r\n    \"title\": \"{{updated_title}}\",\r\n    \"body\": \"{{updated_body}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/posts/{{post_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"posts",
+								"{{post_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE Post",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 200\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Check empty response (JSONPlaceholder returns empty object)\r",
+									"pm.test(\"Response is empty object\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(Object.keys(jsonData).length).to.equal(0);\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/posts/{{post_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"posts",
+								"{{post_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Post - Invalid ID (Error Test)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// This tests error handling for non-existent post\r",
+									"pm.test(\"Status code is 404 for invalid post ID\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/posts/99999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"posts",
+								"99999"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "03_Comment_Operations",
+			"item": [
+				{
+					"name": "GET Comments for Post",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Validate post_id\r",
+									"const postId = pm.environment.get(\"post_id\");\r",
+									"\r",
+									"if (!postId || postId === \"\") {\r",
+									"    pm.environment.set(\"post_id\", \"1\");\r",
+									"    console.log(\"post_id was not set, defaulting to 1\");\r",
+									"} else {\r",
+									"    console.log(\"post_id is set to:\", postId);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 200\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Check email format for all comments\r",
+									"pm.test(\"All comments have valid email format\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\r",
+									"    \r",
+									"    jsonData.forEach(function(comment) {\r",
+									"        pm.expect(comment.email).to.match(emailRegex);\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// Validate comment structure\r",
+									"pm.test(\"All comments have correct structure\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    \r",
+									"    jsonData.forEach(function(comment) {\r",
+									"        pm.expect(comment).to.have.property('postId');\r",
+									"        pm.expect(comment).to.have.property('id');\r",
+									"        pm.expect(comment).to.have.property('name');\r",
+									"        pm.expect(comment).to.have.property('email');\r",
+									"        pm.expect(comment).to.have.property('body');\r",
+									"        pm.expect(comment.postId).to.be.a('number');\r",
+									"        pm.expect(comment.id).to.be.a('number');\r",
+									"        pm.expect(comment.name).to.be.a('string');\r",
+									"        pm.expect(comment.email).to.be.a('string');\r",
+									"        pm.expect(comment.body).to.be.a('string');\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/posts/{{post_id}}/comments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"posts",
+								"{{post_id}}",
+								"comments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST New Comment",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate unique comment content\r",
+									"const timestamp = Date.now();\r",
+									"pm.environment.set(\"current_timestamp\", timestamp);\r",
+									"\r",
+									"const uniqueName = `Comment ${timestamp}`;\r",
+									"const uniqueEmail = `commenter${timestamp}@example.com`;\r",
+									"const uniqueBody = `This is a unique comment created at ${new Date(timestamp).toISOString()}`;\r",
+									"\r",
+									"pm.variables.set(\"comment_name\", uniqueName);\r",
+									"pm.variables.set(\"comment_email\", uniqueEmail);\r",
+									"pm.variables.set(\"comment_body\", uniqueBody);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 201\r",
+									"pm.test(\"Status code is 201\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"// Validate comment properties\r",
+									"pm.test(\"Response has all required comment properties\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property('postId');\r",
+									"    pm.expect(jsonData).to.have.property('id');\r",
+									"    pm.expect(jsonData).to.have.property('name');\r",
+									"    pm.expect(jsonData).to.have.property('email');\r",
+									"    pm.expect(jsonData).to.have.property('body');\r",
+									"});\r",
+									"\r",
+									"// Check response format\r",
+									"pm.test(\"Comment properties have correct data types\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData.postId).to.be.a('number');\r",
+									"    pm.expect(jsonData.id).to.be.a('number');\r",
+									"    pm.expect(jsonData.name).to.be.a('string');\r",
+									"    pm.expect(jsonData.email).to.be.a('string');\r",
+									"    pm.expect(jsonData.body).to.be.a('string');\r",
+									"});\r",
+									"\r",
+									"// Validate email format\r",
+									"pm.test(\"Email format is valid\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\r",
+									"    pm.expect(jsonData.email).to.match(emailRegex);\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"postId\": {{post_id}},\r\n    \"name\": \"{{comment_name}}\",\r\n    \"email\": \"{{comment_email}}\",\r\n    \"body\": \"{{comment_body}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/comments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"comments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "04_Album_Photo_Operations",
+			"item": [
+				{
+					"name": "GET Album",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Set album_id\r",
+									"const albumId = pm.environment.get(\"album_id\");\r",
+									"\r",
+									"if (!albumId || albumId === \"\") {\r",
+									"    pm.environment.set(\"album_id\", \"1\");\r",
+									"    console.log(\"album_id was not set, defaulting to 1\");\r",
+									"} else {\r",
+									"    console.log(\"album_id is set to:\", albumId);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 200\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Validate album structure\r",
+									"pm.test(\"Album has correct structure\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property('userId');\r",
+									"    pm.expect(jsonData).to.have.property('id');\r",
+									"    pm.expect(jsonData).to.have.property('title');\r",
+									"    pm.expect(jsonData.userId).to.be.a('number');\r",
+									"    pm.expect(jsonData.id).to.be.a('number');\r",
+									"    pm.expect(jsonData.title).to.be.a('string');\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"// Save album data for photos request\r",
+									"const albumData = pm.response.json();\r",
+									"pm.environment.set(\"album_id\", albumData.id);\r",
+									"pm.environment.set(\"album_userId\", albumData.userId);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/albums/{{album_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"albums",
+								"{{album_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Photos for Album",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 200\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Verify photo count\r",
+									"pm.test(\"Album has photos\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData.length).to.be.greaterThan(0);\r",
+									"    console.log(`Album contains ${jsonData.length} photos`);\r",
+									"});\r",
+									"\r",
+									"// Check relationship between album and photos\r",
+									"pm.test(\"All photos belong to the specified album\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const albumId = parseInt(pm.environment.get(\"album_id\"));\r",
+									"    \r",
+									"    jsonData.forEach(function(photo) {\r",
+									"        pm.expect(photo.albumId).to.eql(albumId);\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// Validate photo structure\r",
+									"pm.test(\"All photos have correct structure\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    \r",
+									"    jsonData.forEach(function(photo) {\r",
+									"        pm.expect(photo).to.have.property('albumId');\r",
+									"        pm.expect(photo).to.have.property('id');\r",
+									"        pm.expect(photo).to.have.property('title');\r",
+									"        pm.expect(photo).to.have.property('url');\r",
+									"        pm.expect(photo).to.have.property('thumbnailUrl');\r",
+									"        pm.expect(photo.albumId).to.be.a('number');\r",
+									"        pm.expect(photo.id).to.be.a('number');\r",
+									"        pm.expect(photo.title).to.be.a('string');\r",
+									"        pm.expect(photo.url).to.be.a('string');\r",
+									"        pm.expect(photo.thumbnailUrl).to.be.a('string');\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/albums/{{album_id}}/photos",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"albums",
+								"{{album_id}}",
+								"photos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST New Photo",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate timestamp for unique URL\r",
+									"const timestamp = Date.now();\r",
+									"pm.environment.set(\"current_timestamp\", timestamp);\r",
+									"\r",
+									"const uniqueUrl = `https://via.placeholder.com/600/${timestamp}`;\r",
+									"const uniqueThumbnailUrl = `https://via.placeholder.com/150/${timestamp}`;\r",
+									"const uniqueTitle = `Photo ${timestamp}`;\r",
+									"\r",
+									"pm.variables.set(\"photo_url\", uniqueUrl);\r",
+									"pm.variables.set(\"photo_thumbnail_url\", uniqueThumbnailUrl);\r",
+									"pm.variables.set(\"photo_title\", uniqueTitle);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Verify status 201\r",
+									"pm.test(\"Status code is 201\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"// Validate URL format\r",
+									"pm.test(\"URL format is valid\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    const urlRegex = /^https?:\\/\\/.+/;\r",
+									"    pm.expect(jsonData.url).to.match(urlRegex);\r",
+									"    pm.expect(jsonData.thumbnailUrl).to.match(urlRegex);\r",
+									"});\r",
+									"\r",
+									"// Check photo properties\r",
+									"pm.test(\"Photo has all required properties\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData).to.have.property('albumId');\r",
+									"    pm.expect(jsonData).to.have.property('id');\r",
+									"    pm.expect(jsonData).to.have.property('title');\r",
+									"    pm.expect(jsonData).to.have.property('url');\r",
+									"    pm.expect(jsonData).to.have.property('thumbnailUrl');\r",
+									"});\r",
+									"\r",
+									"// Validate data types\r",
+									"pm.test(\"Photo properties have correct data types\", function () {\r",
+									"    const jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData.albumId).to.be.a('number');\r",
+									"    pm.expect(jsonData.id).to.be.a('number');\r",
+									"    pm.expect(jsonData.title).to.be.a('string');\r",
+									"    pm.expect(jsonData.url).to.be.a('string');\r",
+									"    pm.expect(jsonData.thumbnailUrl).to.be.a('string');\r",
+									"});\r",
+									"\r",
+									"// Response time check\r",
+									"pm.test(\"Response time is less than 5000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);\r",
+									"});\r",
+									"\r",
+									"// JSON format validation\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"albumId\": {{album_id}},\r\n    \"title\": \"{{photo_title}}\",\r\n    \"url\": \"{{photo_url}}\",\r\n    \"thumbnailUrl\": \"{{photo_thumbnail_url}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/photos",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"photos"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
